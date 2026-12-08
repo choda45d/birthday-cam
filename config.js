@@ -2,6 +2,6 @@
 window.CFG = {
   URL: "https://qqtpuysccabpogpwjypw.supabase.co",
   KEY: "sb_publishable_FbUIWsuCvn2o3SLtlKJ8VA_UtXN_rwa",
-  TITLE: "Чодин рођендан",
+  TITLE: "Мигијев рођендан",
   SHOTS: 5
 };
