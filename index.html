@@ -96,10 +96,14 @@ input.name:focus-visible{outline:3px solid var(--film)}
 const $ = id => document.getElementById(id);
 const sb = supabase.createClient(CFG.URL, CFG.KEY);
 $("title").textContent = CFG.TITLE;
-let gid = localStorage.getItem("gid");
-if (!gid) { gid = crypto.randomUUID(); localStorage.setItem("gid", gid); }
+// РЕСЕТ: повећајте број (2 → 3 → 4...) да сви гости поново добију пуне снимке.
+// Старе слике остају сачуване у бази, само се бројање креће испочетка.
+const RESET = 3;
+const GID_KEY = "gid_r" + RESET, USED_KEY = "used_r" + RESET, NAME_KEY = "gname_r" + RESET;
+let gid = localStorage.getItem(GID_KEY);
+if (!gid) { gid = crypto.randomUUID(); localStorage.setItem(GID_KEY, gid); }
 let used = 0, stream, busy = false;
-let guestName = localStorage.getItem("gname") || "";
+let guestName = localStorage.getItem(NAME_KEY) || "";
 if (guestName) { const [a, ...b] = guestName.split(" "); $("fn").value = a; $("ln").value = b.join(" "); }
 
 const show = id => ["intro","cam","fallback","done"].forEach(s => $(s).classList.toggle("hide", s !== id));
@@ -107,8 +111,8 @@ const render = () => { $("left").textContent = CFG.SHOTS - used; };
 
 async function sync() {
   const { data } = await sb.rpc("shots_used", { g: gid });
-  used = Math.max(used, data ?? 0, +localStorage.getItem("used") || 0);
-  localStorage.setItem("used", used);
+  used = Math.max(used, data ?? 0, +localStorage.getItem(USED_KEY) || 0);
+  localStorage.setItem(USED_KEY, used);
   render();
   if (used >= CFG.SHOTS) { stopCam(); show("done"); return false; }
   return true;
@@ -152,7 +156,7 @@ async function save(blob) {
   const path = `${gid}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
   const { error: e1 } = await sb.from("photos").insert({ guest_id: gid, path, guest_name: guestName });
   if (e1) { note("Достигнут је лимит."); await sync(); setBusy(false); return false; }
-  used++; localStorage.setItem("used", used); render();
+  used++; localStorage.setItem(USED_KEY, used); render();
   let err; for (let i = 0; i < 3; i++) { ({ error: err } = await sb.storage.from("party").upload(path, blob, { contentType: "image/jpeg" })); if (!err) break; }
   note(err ? "Отпремање није успело. Проверите интернет везу." : "");
   setBusy(false);
@@ -193,7 +197,7 @@ async function addFiles(files) {
 $("start").onclick = () => {
   const a = $("fn").value.trim(), b = $("ln").value.trim();
   if (!a || !b) { $("nerr").textContent = "Унесите своје име и презиме."; return; }
-  guestName = a + " " + b; localStorage.setItem("gname", guestName); $("nerr").textContent = "";
+  guestName = a + " " + b; localStorage.setItem(NAME_KEY, guestName); $("nerr").textContent = "";
   openCam();
 };
 $("flip").onclick = async () => {
