@@ -98,7 +98,7 @@ const sb = supabase.createClient(CFG.URL, CFG.KEY);
 $("title").textContent = CFG.TITLE;
 // РЕСЕТ: повећајте број (2 → 3 → 4...) да сви гости поново добију пуне снимке.
 // Старе слике остају сачуване у бази, само се бројање креће испочетка.
-const RESET = 3;
+const RESET = 4;
 const GID_KEY = "gid_r" + RESET, USED_KEY = "used_r" + RESET, NAME_KEY = "gname_r" + RESET;
 let gid = localStorage.getItem(GID_KEY);
 if (!gid) { gid = crypto.randomUUID(); localStorage.setItem(GID_KEY, gid); }
